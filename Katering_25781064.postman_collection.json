@@ -1,0 +1,787 @@
+{
+  "info": {
+    "name": "UAS API Katering — Lulu Amalia Putri 25781064",
+    "description": "Urutkan request dari Login sampai Logout. Akun demo lokal. API key OmniRoute tidak dimasukkan ke collection. Kasus AI menguji respons sukses atau fallback; pengujian AI sukses tetap perlu key/model resmi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/katering"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "KateringDemo2026!"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "menu_id",
+      "value": ""
+    },
+    {
+      "key": "order_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "login"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));",
+              "if(j.ok){pm.collectionVariables.set(\"csrf\",j.csrf);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Cek sesi",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=session",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "session"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));",
+              "if(j.ok){pm.collectionVariables.set(\"csrf\",j.csrf);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Menu aktif",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=menus&aktif=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "menus"
+            },
+            {
+              "key": "aktif",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));",
+              "pm.test(\"Menu semuanya aktif\",()=>pm.expect(j.menus.every(m=>m.aktif===true)).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Tambah menu uji",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=menus",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "menus"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Menu Demo Postman\",\n  \"kategori\": \"Kue\",\n  \"harga\": 18000,\n  \"alergen\": \"telur\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 201\", () => pm.response.to.have.status(201));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));",
+              "if(j.ok)pm.collectionVariables.set(\"menu_id\",j.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Buat pesanan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "orders"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama_pemesan\": \"Pemesan Demo\",\n  \"nomor_hp\": \"081234567890\",\n  \"tanggal_acara\": \"2026-12-27\",\n  \"alamat\": \"Jalan Contoh No. 1\",\n  \"cerita\": \"Rapat 10 orang, alergi udang\",\n  \"alergen_diminta\": \"udang\",\n  \"pemeriksaan_alergen\": true,\n  \"items\": [\n    {\n      \"menu_id\": \"{{menu_id}}\",\n      \"porsi\": 10\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 201\", () => pm.response.to.have.status(201));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));",
+              "if(j.ok)pm.collectionVariables.set(\"order_id\",j.order.id);",
+              "pm.test(\"Status awal baru\",()=>pm.expect(j.order.status).to.eql(\"baru\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Daftar dapur",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "orders"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));",
+              "pm.test(\"Status aktif saja\",()=>pm.expect(j.orders.every(o=>[\"baru\",\"dimasak\"].includes(o.status))).to.eql(true));",
+              "pm.test(\"Urutan tanggal\",()=>pm.expect(j.orders.every((o,i,a)=>i===0||a[i-1].tanggal_acara<=o.tanggal_acara)).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Nonaktifkan menu uji",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=menus&id={{menu_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "menus"
+            },
+            {
+              "key": "id",
+              "value": "{{menu_id}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"aktif\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Tolak menu nonaktif",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=orders",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "orders"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama_pemesan\": \"Pemesan Demo\",\n  \"nomor_hp\": \"081234567890\",\n  \"tanggal_acara\": \"2026-12-28\",\n  \"alamat\": \"Jalan Contoh No. 1\",\n  \"cerita\": \"\",\n  \"alergen_diminta\": \"\",\n  \"pemeriksaan_alergen\": true,\n  \"items\": [\n    {\n      \"menu_id\": \"{{menu_id}}\",\n      \"porsi\": 5\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 409\", () => pm.response.to.have.status(409));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Mulai memasak",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=orders/status&id={{order_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "orders/status"
+            },
+            {
+              "key": "id",
+              "value": "{{order_id}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"dimasak\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Tandai dikirim",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=orders/status&id={{order_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "orders/status"
+            },
+            {
+              "key": "id",
+              "value": "{{order_id}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"dikirim\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Riwayat pemesan",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=history&nomor_hp=081234567890",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "history"
+            },
+            {
+              "key": "nomor_hp",
+              "value": "081234567890"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));",
+              "pm.test(\"Pesanan yang sudah dikirim tetap ada\",()=>pm.expect(j.orders.some(o=>o.id===Number(pm.collectionVariables.get(\"order_id\"))&&o.status===\"dikirim\")).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - AI rekomendasi (dengan konfigurasi resmi)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=ai/suggest",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "ai/suggest"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cerita\": \"Arisan 20 orang, alergi udang\",\n  \"alergen_diminta\": \"udang\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"AI berhasil atau fallback ditangani\",()=>pm.expect([200,422,503]).to.include(pm.response.code));",
+              "const j=pm.response.json();",
+              "if(pm.response.code===200){pm.test(\"Saran aktif dan tidak mengandung udang\",()=>pm.expect(j.suggestions.every(m=>m.aktif&&!m.alergen.includes(\"udang\"))).to.eql(true));} else {pm.test(\"Fallback memiliki pesan\",()=>pm.expect(j.message).to.be.a(\"string\"));}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "logout"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 200\", () => pm.response.to.have.status(200));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Akses tanpa sesi",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/index.php?r=menus",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "index.php"
+          ],
+          "query": [
+            {
+              "key": "r",
+              "value": "menus"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP sesuai: 401\", () => pm.response.to.have.status(401));",
+              "let j; try { j = pm.response.json(); } catch (e) { j = {}; }",
+              "pm.test(\"Respons berbentuk JSON\", () => pm.expect(j).to.have.property(\"ok\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
